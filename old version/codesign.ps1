@@ -1,0 +1,1 @@
+﻿Set-AuthenticodeSignature dist\PdfTool\PdfTool.App.exe -Certificate (Get-Item Cert:\CurrentUser\My\78CAA3F4418E5D57FB1136321B4F8279A1824CEA) -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com

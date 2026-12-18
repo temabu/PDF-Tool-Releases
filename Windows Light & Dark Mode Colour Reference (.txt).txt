@@ -1,0 +1,130 @@
+WINDOWS APPLICATION LIGHT AND DARK COLOUR REFERENCE
+===================================================
+Scope: practical opaque HEX RGB starter palette for a Windows 11 / Fluent-inspired custom desktop UI.
+IMPORTANT: These are suggested implementation values, NOT a fixed official Windows system palette.
+Actual WinUI 3/WPF/WinForms colours depend on theme, control template, accent choice, and contrast settings.
+For production WinUI use ThemeResource brushes and SystemAccentColor rather than hardcoding these values.
+
+TABLE 1 - LIGHT MODE
+--------------------
+UI element / state                 | Background | Foreground | Border / indicator
+-----------------------------------|------------|------------|-------------------
+Window / main canvas               | #F5F5F5    | #242424    | --
+Content surface / card             | #FFFFFF    | #242424    | #E0E0E0
+Raised panel / toolbar             | #FAFAFA    | #242424    | #E0E0E0
+Navigation pane                    | #F0F0F0    | #242424    | #E0E0E0
+Primary text                       | --         | #242424    | --
+Secondary text / label             | --         | #424242    | --
+Placeholder / hint text            | --         | #707070    | --
+Disabled text                      | --         | #BDBDBD    | --
+Link                               | --         | #0F6CBD    | --
+Selection highlight / list row     | #E0F0FF    | #242424    | #0F6CBD
+Unselected list row                | #FFFFFF    | #242424    | transparent
+Hovered list row                   | #F0F0F0    | #242424    | transparent
+Pressed list row                   | #E8E8E8    | #242424    | transparent
+Primary button (rest)              | #0F6CBD    | #FFFFFF    | #0F6CBD
+Primary button (hover)             | #115EA3    | #FFFFFF    | #115EA3
+Primary button (pressed)           | #0E4775    | #FFFFFF    | #0E4775
+Secondary button (unselected)      | #FFFFFF    | #242424    | #D1D1D1
+Secondary button (hover)           | #F5F5F5    | #242424    | #C8C8C8
+Secondary button (pressed)         | #E8E8E8    | #242424    | #BDBDBD
+Toggle button (selected)           | #E0F0FF    | #0F6CBD    | #0F6CBD
+Disabled button                    | #F0F0F0    | #BDBDBD    | #E0E0E0
+Editable text field                | #FFFFFF    | #242424    | #858585
+Text field (focused)               | #FFFFFF    | #242424    | #0F6CBD
+Read-only field                    | #F5F5F5    | #424242    | #D1D1D1
+Disabled field                     | #F0F0F0    | #BDBDBD    | #E0E0E0
+Combo box / dropdown (closed)      | #FFFFFF    | #242424    | #858585
+Dropdown popup / menu              | #FFFFFF    | #242424    | #E0E0E0
+Dropdown item (hover)              | #F0F0F0    | #242424    | --
+Dropdown item (selected)           | #E0F0FF    | #242424    | #0F6CBD
+Radio button (unchecked)           | #FFFFFF    | #242424    | #616161
+Radio button (checked)             | #0F6CBD    | #242424    | #0F6CBD
+Radio button (disabled)            | #F0F0F0    | #BDBDBD    | #C8C8C8
+Checkbox (unchecked)               | #FFFFFF    | #242424    | #616161
+Checkbox (checked)                 | #0F6CBD    | #FFFFFF    | #0F6CBD
+Checkbox (indeterminate)           | #0F6CBD    | #FFFFFF    | #0F6CBD
+Switch (off)                       | #E0E0E0    | #242424    | #858585
+Switch (on)                        | #0F6CBD    | #FFFFFF    | #0F6CBD
+Slider track / thumb               | #D1D1D1    | #0F6CBD    | --
+Progress track / indicator         | #E0E0E0    | #0F6CBD    | --
+Scrollbar track / thumb            | #F5F5F5    | #A0A0A0    | --
+Separator / divider                | #E0E0E0    | --         | --
+Focus ring                         | --         | --         | #0F6CBD
+Tooltip                            | #FFFFFF    | #242424    | #D1D1D1
+Dialog / flyout                    | #FFFFFF    | #242424    | #D1D1D1
+Error / validation                 | #FDE7E9    | #A4262C    | #C50F1F
+Warning                            | #FFF4CE    | #835B00    | #C19C00
+Success                            | #DFF6DD    | #107C10    | #107C10
+Information                        | #E0F0FF    | #0F6CBD    | #0F6CBD
+
+TABLE 2 - DARK MODE
+-------------------
+UI element / state                 | Background | Foreground | Border / indicator
+-----------------------------------|------------|------------|-------------------
+Window / main canvas               | #202020    | #FFFFFF    | --
+Content surface / card             | #2B2B2B    | #FFFFFF    | #454545
+Raised panel / toolbar             | #303030    | #FFFFFF    | #454545
+Navigation pane                    | #252525    | #FFFFFF    | #454545
+Primary text                       | --         | #FFFFFF    | --
+Secondary text / label             | --         | #D6D6D6    | --
+Placeholder / hint text            | --         | #ADADAD    | --
+Disabled text                      | --         | #666666    | --
+Link                               | --         | #62ABF5    | --
+Selection highlight / list row     | #294B68    | #FFFFFF    | #62ABF5
+Unselected list row                | #2B2B2B    | #FFFFFF    | transparent
+Hovered list row                   | #383838    | #FFFFFF    | transparent
+Pressed list row                   | #444444    | #FFFFFF    | transparent
+Primary button (rest)              | #62ABF5    | #202020    | #62ABF5
+Primary button (hover)             | #82BCF8    | #202020    | #82BCF8
+Primary button (pressed)           | #3D8ED9    | #FFFFFF    | #3D8ED9
+Secondary button (unselected)      | #333333    | #FFFFFF    | #666666
+Secondary button (hover)           | #404040    | #FFFFFF    | #777777
+Secondary button (pressed)         | #4B4B4B    | #FFFFFF    | #858585
+Toggle button (selected)           | #294B68    | #FFFFFF    | #62ABF5
+Disabled button                    | #303030    | #666666    | #454545
+Editable text field                | #333333    | #FFFFFF    | #858585
+Text field (focused)               | #333333    | #FFFFFF    | #62ABF5
+Read-only field                    | #2B2B2B    | #D6D6D6    | #555555
+Disabled field                     | #2B2B2B    | #666666    | #454545
+Combo box / dropdown (closed)      | #333333    | #FFFFFF    | #858585
+Dropdown popup / menu              | #333333    | #FFFFFF    | #555555
+Dropdown item (hover)              | #454545    | #FFFFFF    | --
+Dropdown item (selected)           | #294B68    | #FFFFFF    | #62ABF5
+Radio button (unchecked)           | #333333    | #FFFFFF    | #ADADAD
+Radio button (checked)             | #62ABF5    | #FFFFFF    | #62ABF5
+Radio button (disabled)            | #303030    | #666666    | #555555
+Checkbox (unchecked)               | #333333    | #FFFFFF    | #ADADAD
+Checkbox (checked)                 | #62ABF5    | #202020    | #62ABF5
+Checkbox (indeterminate)           | #62ABF5    | #202020    | #62ABF5
+Switch (off)                       | #454545    | #FFFFFF    | #858585
+Switch (on)                        | #62ABF5    | #202020    | #62ABF5
+Slider track / thumb               | #555555    | #62ABF5    | --
+Progress track / indicator         | #454545    | #62ABF5    | --
+Scrollbar track / thumb            | #252525    | #777777    | --
+Separator / divider                | #454545    | --         | --
+Focus ring                         | --         | --         | #82BCF8
+Tooltip                            | #383838    | #FFFFFF    | #666666
+Dialog / flyout                    | #303030    | #FFFFFF    | #555555
+Error / validation                 | #442726    | #FFB3B8    | #FF777B
+Warning                            | #433A22    | #FCE100    | #D6B656
+Success                            | #243B2B    | #89D185    | #6CCB5F
+Information                        | #253C50    | #A8D6FF    | #62ABF5
+
+NOTES
+-----
+1. 'Background' for a radio button/checkbox means the control glyph fill, not its surrounding layout.
+2. Checked radio buttons need a visible contrasting centre dot; checked checkboxes need a visible checkmark.
+3. Selected vs unselected describes a stateful control; a regular push button has rest, hover, pressed, focused and disabled states, not usually 'selected'.
+4. Focus rings, disabled states, error messages and selected states must not rely on colour alone.
+5. Contrast: aim for WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text and meaningful UI boundaries/graphics where applicable. Validate actual foreground/background pairs.
+6. High Contrast / Windows contrast themes are a separate system-driven mode; do not derive them by simply swapping these HEX colours.
+7. In WPF, prefer SystemColors / dynamic resources where appropriate; in WinUI 3 prefer ThemeResource and semantic theme brushes. WinForms uses system colours and visual styles differently.
+8. Accent colours here use a representative blue, not a guarantee of the user's Windows accent choice.
+
+OFFICIAL REFERENCES
+-------------------
+https://learn.microsoft.com/en-us/windows/apps/develop/ui/theming
+https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/color
+https://learn.microsoft.com/en-us/windows/apps/get-started/line-of-business/design-for-lob
+https://fluent2.microsoft.design/color-tokens2/

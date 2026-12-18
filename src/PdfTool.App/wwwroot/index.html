@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Tool</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="windows-colours.css">
+<script src="colour-scheme.js"></script>
+</head>
+<body>
+<header>
+  <h1>Professionals Dont Fail - Toolbox (PDF)</h1>
+  <div class="feedback">Click here to provide bug and feature request: <a href="https://forms.microsoft.com/e/EcjWGYu3MV" target="_blank" rel="noopener">Feedback</a></div>
+</header>
+<nav role="tablist" aria-label="Operations">
+  <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="true">Settings</button>
+  <button role="tab" id="tab-insert" aria-controls="panel-insert" aria-selected="false">Insert &amp; Extract</button>
+  <button role="tab" id="tab-merge" aria-selected="false">Merge</button>
+  <button role="tab" id="tab-rotate" aria-selected="false">Rotate</button>
+  <button role="tab" id="tab-wm" aria-selected="false">Watermarks and QR</button>
+  <button role="tab" id="tab-mf" aria-selected="false">Multi-File</button>
+  <button role="tab" id="tab-at" aria-selected="false">Attachments</button>
+  <button role="tab" id="tab-ph" aria-selected="false">Page Help</button>
+  <button role="tab" id="tab-log" aria-selected="false">Log</button>
+  <button role="tab" id="tab-about" aria-selected="false">About</button>
+  <span id="viewer-tabs" style="display:contents"></span>
+</nav>
+<div id="fsel-bar" class="row fsel"><strong>File selection:</strong>
+  <label class="check"><input type="radio" name="fsel" value="browse" checked> Browse</label>
+  <label class="check"><input type="radio" name="fsel" value="drop"> Drag and drop from Explorer</label></div>
+
+<main>
+<!-- ============ SETTINGS ============ -->
+<section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+  <div class="titlebar"><h2>Basic Settings</h2><button class="help" data-help="settings">Help</button></div>
+  <button id="welcome-open">Getting started</button>
+  <p>You can set some basic settings here. If the source and target folders are not set, then the default directory for both file selection and processed output will be defaulted to the user Documents folder.</p>
+  <p>When no folders have been saved, the effective defaults are shown below. Saving folders stores the displayed values.</p>
+  <p>For individual tab field settings, if they are checked or have values in they will be executed when you submit the task.</p>
+
+  <h3>Default Folders</h3>
+  <div class="row"><label for="s-source">Source Files</label><input id="s-source"><button data-pick="s-source">Browse folders</button></div>
+  <div id="s-source-msg" class="warn-text" hidden>Please note: This directory does not exist! Please re-select.</div>
+  <div class="row"><label for="s-output">Output Files</label><input id="s-output"><button data-pick="s-output">Browse folders</button></div>
+  <div id="s-output-msg" class="warn-text" hidden>Please note: This directory does not exist! Please re-select.</div>
+  <p><strong>NB: If the Output folder selection is blank, then default output will go to your OneDrive Documents folder.</strong></p>
+
+  <h3>External QPDF</h3>
+  <p>Optionally select a different version of QPDF.</p>
+  <div class="row"><label for="s-qpdf">QPDF Folder</label><input id="s-qpdf"><button data-pick="s-qpdf">Find QPDF</button></div>
+  <div id="s-qpdf-msg" class="warn-text" hidden>Please note: This directory does not exist! Please re-select.</div>
+  <div class="row"><button id="s-save" class="primary">Save folders</button><span id="s-status" role="status" aria-live="polite"></span></div>
+
+  <h3>Options:</h3>
+  <div class="row"><label for="opt-colour-scheme">Colour scheme</label><select id="opt-colour-scheme">
+    <option value="ing">ING</option><option value="alternative" selected>Alternative</option>
+    <option value="windows-light">Windows Light</option><option value="windows-dark">Windows Dark</option>
+  </select><label class="check"><input type="checkbox" id="opt-dark-mode"> Dark</label></div>
+  <p>File selection starts in the Source Files folder. You can browse its subfolders or navigate to parent folders to select a PDF elsewhere.</p>
+  <p><strong>OR -</strong></p>
+  <label class="check"><input type="checkbox" id="opt-grid"> Use alternative grid view file selection. This lists all PDF files within the Source folder structure and provides filtering options to select files. Choose Browse folders to navigate elsewhere.</label>
+  <p>Opt for a simpler interface. We will hide some of the more detailed choices making the interface simpler to use. [NB: Currently only partially implemented]</p>
+  <label class="check"><input type="checkbox" id="opt-simple"> Hide some options and simplify the choices.</label>
+  <label class="check"><input type="checkbox" id="opt-retain"> Retain original Last Modified date of all files after applying watermarks and page rotations?</label>
+  <p class="small">These options are saved in this browser.</p>
+</section>
+
+<!-- ============ INSERT & EXTRACT ============ -->
+<section id="panel-insert" role="tabpanel" aria-labelledby="tab-insert" hidden>
+  <div class="titlebar"><h2>Extract, Remove and Insert</h2><button class="help" data-help="insert">Help</button></div>
+  <p>Here you can EXTRACT specific pages or page ranges from a PDF file either individually or as a single file. You can create a copy of the original file with those pages removed. You can also INSERT pages from a second file into the first file. After inserting those pages into file 1, you can also choose to copy file 2 with the inserted pages removed.</p>
+
+  <h3>Select an action:</h3>
+  <div class="actions">
+    <label><input type="radio" name="action" value="extract"> <strong>Extract pages from file 1</strong></label>
+    <label class="simple-shift"><input type="radio" name="action" value="copy"> <strong>Add pages from file 2 to file 1</strong></label>
+  </div>
+
+
+  <!-- Extract block -->
+  <fieldset id="blk-extract">
+    <legend>Extract</legend>
+    <div class="row"><label>File 01</label>
+      <button id="f1-pick" class="fb-pick">Select File</button><button id="f1-clear" title="Clear" class="x">X</button>
+      <input id="f1-path"><button id="f1-view">View File</button></div>
+    <div class="drop" id="f1-drop" hidden>Drop the PDF for file 1 here from Explorer</div>
+    <div class="warn-text" id="f1-warn" hidden>Please note: This file does not exist! Please re-select.</div>
+    <div class="details">File Details: No. of pages: <strong class="f1-count">0</strong></div>
+    <div class="row"><label for="f1-pages">Page range(s):</label>
+      <input id="f1-pages" class="page-range"><button id="f1-select-pages" disabled>Select pages</button>
+      <label class="check"><input type="checkbox" id="f1-all"> All pages</label>
+      <label class="check complex"><input type="checkbox" id="f1-asis"> Use as-is</label>
+      <button class="q" data-help="pages" title="Page selection help">?</button>
+      <span class="small">Numbers must not exceed: <strong class="f1-max">0</strong></span></div>
+    <div class="row complex"><label for="f1-name">Output filename:</label><input id="f1-name" class="mid"> <span>.PDF</span></div>
+    <p class="small">Page list and/or range: List individual page numbers or ranges. Separate each using a comma. Click the Help button (?) for information on how to specify pages. Both 'z' and 'r' options are supported.</p>
+    <div class="row"><strong>When extracting the pages, then:</strong>
+      <label class="check"><input type="checkbox" id="f1-sep"> Separate each extracted page</label></div>
+    <div class="row complex">
+      <label class="check"><input type="radio" name="rl" id="rl-leave" checked> Do nothing to the source file</label>
+      <label class="check"><input type="radio" name="rl" id="rl-remove"> Copy source file with the selected pages removed.</label></div>
+    <div class="row"><button id="go1" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs1">0</strong></span></div>
+  </fieldset>
+
+  <!-- Copy / insert block -->
+  <fieldset id="blk-copy">
+    <legend>Add pages from file 2 to file 1</legend>
+    <div class="row"><label>File 02</label>
+      <button id="f2-pick" class="fb-pick">Select File</button><button id="f2-clear" class="x" title="Clear">X</button>
+      <input id="f2-path"><button id="f2-view">View File</button></div>
+    <div class="drop" id="f2-drop" hidden>Drop the PDF for file 2 here from Explorer</div>
+    <div class="warn-text" id="f2-warn" hidden>Please note: This file does not exist! Please re-select.</div>
+    <div class="details">File Details: No. of pages: <strong id="f2-count">0</strong></div>
+    <div class="row"><label for="f2-pages">Page range(s):</label>
+      <input id="f2-pages" class="page-range"><button id="f2-select-pages" disabled>Select pages</button>
+      <label class="check complex"><input type="checkbox" id="f2-all"> All pages</label>
+      <label class="check complex"><input type="checkbox" id="f2-asis"> Use as-is</label>
+      <button class="q complex" data-help="pages" title="Page selection help">?</button>
+      <span class="small">Numbers must not exceed: <strong id="f2-max">0</strong></span></div>
+    <p class="small">Pages separated with commas (i.e., 1,2,5). If left blank, all pages will be selected.</p>
+    <div class="row"><strong>Insert pages in File 1 at the:</strong>
+      <label class="check"><input type="radio" name="loc" value="start"> Start</label>
+      <label class="check"><input type="radio" name="loc" value="end" checked> End</label>
+      <label class="check complex"><input type="radio" name="loc" value="before"> before or</label>
+      <label class="check complex"><input type="radio" name="loc" value="after"> after this page:</label>
+      <input id="f2-pageno" class="tiny complex" inputmode="numeric">
+      <span class="small complex">Max no: <strong class="f1-max">0</strong></span></div>
+    <div class="row complex"><label for="f2-name">Output filename:</label><input id="f2-name" class="mid"> <span>.PDF</span></div>
+    <div class="row complex"><strong>After copying the pages, then with file 2:</strong>
+      <label class="check"><input type="radio" name="ac" id="ac-leave" checked> Do nothing</label>
+      <label class="check"><input type="radio" name="ac" id="ac-remove"> Copy it with selected pages removed</label></div>
+    <div class="row"><button id="go2" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs2">0</strong></span></div>
+  </fieldset>
+</section>
+<!-- ============ MERGE ============ -->
+<section id="panel-merge" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Merge Files</h2><button class="help" data-help="merge">Help</button></div>
+  <p>Here you can merge two or more PDF documents into a single PDF file. Select the files you wish to merge. Then indicate which order you wish the files to be merged by selecting the order number. You may also merge folder(s) of files in a particular order. The merge output filename will use the name of the first file to be merged with a suffix '-merged'. NB: Output name for folder merges will be as follows: "MultifileMerge-&lt;job number&gt;-with-&lt;total files merged&gt;-files-merged.pdf".</p>
+  <fieldset id="mg-files">
+    <legend>Files to merge</legend>
+    <div class="fb" data-id="mg1" data-label="File 01" data-order="1"></div>
+    <div class="fb" data-id="mg2" data-label="File 02" data-order="2"></div>
+    <div class="fb complex" data-id="mg3" data-label="File 03" data-order="3"></div>
+    <div class="fb complex" data-id="mg4" data-label="File 04" data-order="4"></div>
+    <div class="fb complex" data-id="mg5" data-label="File 05" data-order="5"></div>
+    <div class="err" id="mg-clash" hidden>WARNING Merge order clash!! Please rearrange the file merge order so you have no warning error message!</div>
+  </fieldset>
+  <label class="check"><input type="checkbox" id="mg-usefolder"> <strong>or select a folder to merge all files.</strong></label>
+  <fieldset id="mg-folder">
+    <legend>Folder merge</legend>
+    <div class="row"><label>Source Folder</label><button id="mgf-pick">Source Folder</button><button id="mgf-clear" class="x">X</button><input id="mgf-path"></div>
+    <div class="warn-text" id="mgf-warn" hidden>Please note: This folder does not exist! Please re-select.</div>
+    <div class="row"><label class="check"><input type="checkbox" id="mgf-sub"> Include sub-folders?</label>
+      <strong>Merge Ordered by:</strong>
+      <label class="check"><input type="radio" name="mgf-order" value="name" checked> By name across folders [A-Z]</label>
+      <label class="check"><input type="radio" name="mgf-order" value="date"> By last modified date [new to old]</label>
+      <label class="check"><input type="checkbox" id="mgf-rev"> reverse the selected order</label></div>
+  </fieldset>
+  <div class="row"><button id="mg-go" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs-mg">0</strong></span></div>
+</section>
+
+<!-- ============ ROTATE ============ -->
+<section id="panel-rotate" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Rotate Pages</h2><button class="help" data-help="rotate">Help</button></div>
+  <p>Here you can selectively rotate individual pages in a PDF file. In this release, all selected pages are rotated the same selected degrees.</p>
+  <div class="fb" data-id="rt" data-label="File" data-pages="1"></div>
+  <div class="row"><label for="rt-pages">Page ranges:</label><input id="rt-pages" class="page-range"><button id="rt-select-pages" disabled>Select pages</button>
+    <button class="q" data-help="pages" title="Page selection help">?</button>
+    <label for="rt-angle">Angle:</label>
+    <select id="rt-angle"><option value="">Select</option><option>90</option><option>180</option><option>270</option></select>
+    <span class="small">NB: Rotation is always clockwise.</span></div>
+  <div class="row"><label class="check"><input type="checkbox" id="rt-all"> All pages</label>
+    <span class="small">Numbers must not exceed: <strong class="rt-max">0</strong></span></div>
+  <div class="row"><button id="rt-go" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs-rt">0</strong></span></div>
+</section>
+
+<!-- ============ WATERMARKS ============ -->
+<section id="panel-wm" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Watermarks and QR</h2><button class="help" data-help="watermark">Help</button></div>
+  <p>Apply a watermark to all pages, or add a QR code to one selected page. Text watermarks can be overlaid or underlaid; QR codes are always overlaid.</p>
+  <div class="fb" data-id="wm" data-label="File"></div>
+  <div class="wm-pick" data-prefix="wm"></div>
+  <div class="row"><button id="wm-go" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs-wm">0</strong></span></div>
+</section>
+
+<!-- ============ MULTI-FILE ============ -->
+<section id="panel-mf" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Multi-File Operations</h2><button class="help" data-help="multifile">Help</button></div>
+  <p>Select the folder where you will execute the same operation on all PDF files within that folder, and optionally all sub-folders.</p>
+  <div class="row"><label>Source Folder</label><button id="mf-pick">Source Folder</button><button id="mf-clear" class="x">X</button><input id="mf-path">
+    <label class="check"><input type="checkbox" id="mf-sub"> Include sub-folders?</label></div>
+  <div class="warn-text" id="mf-warn" hidden>Please note: This folder does not exist! Please re-select.</div>
+  <div class="row"><label class="check complex"><input type="checkbox" id="mf-over"> Overwrite originals?</label>
+    <label class="check"><input type="checkbox" id="mf-ren"> Rename new versions?</label>
+    <label class="check"><input type="radio" name="mf-rm" id="mf-rpre" value="prefix"> Prefix</label>
+    <label class="check"><input type="radio" name="mf-rm" id="mf-rsuf" value="suffix"> Suffix</label>
+    <label for="mf-rtext">Text:</label><input id="mf-rtext" class="mid"></div>
+  <p class="small">NB: Prefix and Suffix include an underscore separator.</p>
+  <div class="row complex"><label>Output Folder</label><button id="mfo-pick">Output Folder</button><button id="mfo-clear" class="x">X</button><input id="mfo-path">
+    <label class="check"><input type="checkbox" id="mf-root"> Use as Source root folder?</label></div>
+  <div class="warn-text" id="mfo-warn" hidden>Please note: This folder does not exist! Please re-select.</div>
+  <p class="small complex">If not used as the Source root, the source root is recreated as a sub-folder of the output folder. If left blank, the Settings output folder is used.</p>
+
+  <fieldset id="mf-action">
+    <legend>Select Action</legend>
+    <label class="check"><input type="radio" name="mf-act" value="insert"> <strong>Insert content from this file</strong></label>
+    <div id="mf-insert">
+      <div class="fb" data-id="mfs" data-label="File"></div>
+      <div class="row complex"><label for="mf-pages">Page ranges:</label><input id="mf-pages" class="page-range"><button id="mf-select-pages" disabled>Select pages</button>
+        <label class="check"><input type="checkbox" id="mf-asis"> Use as-is</label>
+        <button class="q" data-help="pages" title="Page selection help">?</button></div>
+      <p class="small complex">If "Page ranges" is left empty, the whole file is inserted. Select "Use as-is" if you understand QPDF parameters.</p>
+      <div class="row"><strong>Insert pages in selected files:</strong>
+        <label class="check"><input type="radio" name="mf-loc" value="start"> At the start</label>
+        <label class="check"><input type="radio" name="mf-loc" value="end" checked> At the end</label>
+        <label class="check complex"><input type="radio" name="mf-loc" value="before"> before or</label>
+        <label class="check complex"><input type="radio" name="mf-loc" value="after"> after this page no. =&gt;*</label>
+        <input id="mf-pageno" class="tiny complex" inputmode="numeric"> <span class="small complex">Single number only.</span></div>
+      <p class="small complex">* With inserting, files with less pages than the page specified will be skipped</p>
+    </div>
+    <label class="check"><input type="radio" name="mf-act" value="watermark"> <strong>Watermark file(s)</strong></label>
+    <div id="mf-wm"><div class="wm-pick" data-prefix="mfw"></div></div>
+  </fieldset>
+  <div class="row"><button id="mf-go" class="go">GO</button>
+    <span class="jobs">Multi Page Insert: <strong id="jobs-mfi">0</strong></span>
+    <span class="jobs">Multi file watermarking: <strong id="jobs-mfw">0</strong></span>
+    <span class="jobs">Multi file QR codes: <strong id="jobs-mfqr">0</strong></span></div>
+</section>
+
+<!-- ============ ATTACHMENTS ============ -->
+<section id="panel-at" role="tabpanel" hidden>
+  <div class="titlebar"><h2>PDF Attachments</h2><button class="help" data-help="attachment">Help</button></div>
+  <p>Here you can add and remove PDF attachments to and from a PDF file. The use case for this is to add PDF attachments which are embedded in a source file as objects (vis-a-vis Microsoft word) but which are then not accessible when reading. By including them as attachments, the reader has access to those embedded docs in the PDF reader.</p>
+  <div class="fb" data-id="at" data-label="Target File"></div>
+  <div class="details">Number of attachments: <strong id="at-n">0</strong>
+    &nbsp; <label class="check"><input type="checkbox" id="at-remove"> Remove attachments from this file (they are not extracted!). Select the ones to remove below.</label></div>
+  <div class="row" id="at-add"><label>Attachments</label><button id="atf-pick">Attachments</button><button id="atf-clear" class="x">X</button><input id="atf-path"></div>
+  <div class="warn-text" id="atf-warn" hidden>Please note: This folder does not exist! Please re-select.</div>
+  <div class="details" id="at-addn">Number of attachments to add: <strong id="atf-n">0</strong></div>
+  <p class="small">NB: The PDF files in the selected attachment folder are included as PDF attachments into the target file. They are currently added in the order in which they appear in the attachments folder (typically alphabetically).</p>
+  <div class="row"><button id="at-go" class="go">GO</button><span class="jobs">Jobs Run: <strong id="jobs-at">0</strong></span></div>
+  <h3>Current Attachments</h3>
+  <select id="at-list" multiple size="7" class="attlist"></select>
+  <div class="row"><button id="at-extract">Extract Selected Attachments</button><span class="small">Select one or more of the attachments and click "Extract"</span></div>
+</section>
+
+<!-- ============ PAGE HELP ============ -->
+<section id="panel-ph" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Page Help</h2></div>
+  <pre id="ph-body" class="phbody"></pre>
+  <div class="row"><button id="ph-back">Go Back</button></div>
+</section>
+
+<!-- ============ LOG ============ -->
+<section id="panel-log" role="tabpanel" hidden>
+  <div class="titlebar"><h2>Action Processing Messages</h2></div>
+  <pre id="log-body" class="logbody"></pre>
+  <div class="row"><button id="log-clear">Clear</button><button id="log-copy">Copy to Clipboard</button></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="panel-about" role="tabpanel" hidden>
+  <h1 class="about-title">PDF Tool</h1>
+  <p><button id="changelog-open">View changelog</button></p>
+  <p>The PDF Tool provides a user friendly interface on top of the opensource PDF library QPDF. You can find information on that here: <a href="https://qpdf.readthedocs.io/en/stable/" target="_blank" rel="noopener">QPDF Documentation</a>. Please note, some options are not yet supported. See details in the README.MD file.</p>
+  <p>Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at <a href="http://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">http://www.apache.org/licenses/LICENSE-2.0</a>. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</p>
+  <h3>Third-party components</h3>
+  <ul>
+    <li><strong>Bundled QPDF 12.4.3</strong> — Copyright © 2005–2021 Jay Berkenbilt; © 2022–2026 Jay Berkenbilt and Manfred Holger. Licensed under Apache 2.0. A different QPDF version may be selected in Settings. The bundled license and copyright notice are included in <code>qpdf\LICENSE.txt</code> and <code>qpdf\NOTICE.txt</code>. <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> · <a href="https://qpdf.readthedocs.io/en/stable/" target="_blank" rel="noopener">Online QPDF documentation</a></li>
+    <li><strong>PDF.js</strong> — browser PDF rendering; licensed under Apache 2.0. Its license and component notices are included under <code>wwwroot\lib\pdfjs</code>. <a href="https://github.com/mozilla/pdf.js/blob/master/LICENSE" target="_blank" rel="noopener">PDF.js License</a></li>
+    <li><strong>PDFsharp 6.2.4</strong> — MIT License; used to generate custom watermark and QR code PDFs. The full notice is included in <code>ThirdPartyNotices.txt</code>. <a href="https://licenses.nuget.org/MIT" target="_blank" rel="noopener">MIT License</a></li>
+    <li><strong>QRCoder 1.9.0</strong> — MIT License; used to generate QR codes. Copyright © 2013–2025 Raffael Herrmann and © 2024–2025 Shane Krueger. The full notice is included in <code>ThirdPartyNotices.txt</code>. <a href="https://licenses.nuget.org/MIT" target="_blank" rel="noopener">MIT License</a></li>
+    <li><strong>DejaVu Sans Bold 2.37</strong> — embedded in custom watermark PDFs. Its license permits distribution as part of this application, but not sale of the font by itself. The full font license is included in <code>Fonts\LICENSE</code>. <a href="https://dejavu-fonts.github.io/License.html" target="_blank" rel="noopener">DejaVu Font License</a></li>
+    <li><strong>Arial</strong> — supplied by Windows, not bundled with PDF Tool; used for QR captions and embedded in generated PDFs.</li>
+  </ul>
+  <p><strong>General Conditions of use.</strong></p>
+  <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+  <p>For more info on this tool - please contact the author: Robert.Tucker@ing.com. Upload bug reports here: <a href="https://forms.microsoft.com/e/EcjWGYu3MV" target="_blank" rel="noopener">Feedback</a></p>
+</section>
+<section id="viewer-panels"></section>
+</main>
+
+<dialog id="changelog" class="changelog" aria-labelledby="changelog-title">
+  <h2 id="changelog-title">Changelog</h2>
+  <pre id="changelog-body" tabindex="0" aria-label="Release history"></pre>
+  <div class="row end"><button id="changelog-close" class="primary" autofocus>Close</button></div>
+</dialog>
+
+<!-- First-run introduction -->
+<dialog id="welcome" class="yellow welcome" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Welcome to PDF Tool</h2>
+  <p>Choose an operation tab, select your files and options, then click <strong>GO</strong>.</p>
+  <h3>Getting started</h3>
+  <ul>
+    <li><strong>Close and reopen:</strong> Closing the window leaves PDF Tool running. Right-click its system-tray icon and choose <strong>Open PDF Tool</strong> to reopen it, or <strong>Exit</strong> to stop it.</li>
+    <li><strong>Choose files:</strong> Browse for PDFs, or select <strong>Drag and drop from Explorer</strong> and drop a PDF onto a file drop area. In Insert &amp; Extract, choose an action first. Folders use the folder picker.</li>
+    <li><strong>Settings:</strong> Set source and output folders as needed; they default to your Documents folder. QPDF is bundled, so setting its folder is normally unnecessary. To use a different QPDF version, point <strong>QPDF Folder</strong> to the folder containing its qpdf.exe.</li>
+  </ul>
+  <h3>What you can do</h3>
+  <ul>
+    <li><strong>Insert &amp; Extract:</strong> Extract or remove pages, or insert pages from another PDF.</li>
+    <li><strong>Merge:</strong> Combine selected PDFs or PDFs from folders in a chosen order.</li>
+    <li><strong>Rotate:</strong> Rotate selected pages.</li>
+    <li><strong>Watermarks and QR:</strong> Apply a watermark to all pages or add a QR code to one page.</li>
+    <li><strong>Multi-File:</strong> Insert pages or apply watermarks across PDFs in a folder and optional subfolders.</li>
+    <li><strong>Attachments:</strong> Add PDF attachments and remove or extract existing attachments.</li>
+    <li><strong>Page selection:</strong> Enter page ranges or use Select pages to choose pages visually. Page Help explains range syntax.</li>
+  </ul>
+  <p>Use the Help buttons on each tab for details and the Log tab for processing messages. You can reopen this introduction from <strong>Settings &gt; Getting started</strong>.</p>
+  <div class="row end"><button id="welcome-close" class="primary" autofocus>Get started</button></div>
+</dialog>
+
+<dialog id="build-notice" class="yellow" aria-labelledby="build-notice-title">
+  <h3 id="build-notice-title">PDF Tool has been updated</h3>
+  <p>This is the first launch in this browser after a build or installation. Press <strong>Ctrl+F5</strong> to refresh the application and ensure all new capabilities are visible.</p>
+  <div class="row end"><button id="build-notice-close" class="primary" autofocus>OK</button></div>
+</dialog>
+
+<!-- Folder / file picker -->
+<dialog id="picker" aria-labelledby="pk-title">
+  <h3 id="pk-title">Select</h3>
+  <div id="pk-path" class="path"></div>
+  <div id="pk-filter-row" class="row" hidden><label for="pk-filter">Filter</label><input id="pk-filter" placeholder="Type to filter PDF files"></div>
+  <ul id="pk-list"></ul>
+  <div class="row end">
+    <button id="pk-choose" class="primary">Use this folder</button>
+    <button id="pk-cancel">Cancel</button>
+  </div>
+</dialog>
+
+<!-- Help popups (yellow) -->
+<dialog id="help" class="yellow" aria-labelledby="help-title">
+  <h3 id="help-title"></h3>
+  <div id="help-body"></div>
+  <div class="row end"><button id="help-close" class="primary">Close</button></div>
+</dialog>
+
+<!-- Message popup (light yellow, light-blue title bar) -->
+<dialog id="msg" class="message" aria-labelledby="msg-title">
+  <div class="msg-title" id="msg-bar"><span id="msg-icon" aria-hidden="true"></span><strong id="msg-title"></strong></div>
+  <div id="msg-body"></div>
+  <div class="row end"><button id="msg-folder" hidden>View output folder</button><button id="msg-close" class="primary">OK</button></div>
+</dialog>
+<script src="app.js"></script>
+<script src="tabs.js"></script>
+<script src="page-selection.js"></script>
+</body>
+</html>

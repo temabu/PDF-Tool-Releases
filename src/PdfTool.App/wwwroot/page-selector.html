@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Tool - Select pages</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="page-selector.css">
+  <link rel="stylesheet" href="windows-colours.css">
+  <script src="colour-scheme.js"></script>
+</head>
+<body class="page-selector">
+  <header>
+    <h1 id="title">Select pages</h1>
+    <span id="pageCount"></span>
+  </header>
+  <div class="selector-toolbar">
+    <label class="check"><input type="checkbox" data-selection="odd" disabled> Select all odd pages</label>
+    <label class="check"><input type="checkbox" data-selection="even" disabled> Select all even pages</label>
+    <label class="check"><input type="checkbox" data-selection="all" disabled> Select all pages</label>
+    <label class="check"><input type="checkbox" data-selection="none" disabled> Unselect all</label>
+    <label class="check"><input id="landscape" type="checkbox"> Landscape previews</label>
+    <label class="check"><input id="shrink" type="checkbox"> Shrink thumbnails</label>
+    <div class="selector-qpdf-selection">
+      <label for="qpdfPages">QPDF page selection</label>
+      <input id="qpdfPages" readonly placeholder="No pages selected">
+      <button id="copySelection" class="primary" disabled>Copy Selection</button>
+    </div>
+  </div>
+  <div class="selector-progress">
+    <label id="progressText" for="pageProgress" role="status">Reading PDF...</label>
+    <progress id="pageProgress" aria-labelledby="progressText"></progress>
+  </div>
+  <div id="gallery" class="selector-gallery" aria-label="PDF page thumbnails"></div>
+  <div id="status" class="selector-status" role="status">Select pages using the checkboxes. Click a thumbnail to zoom.</div>
+  <dialog id="zoomDialog" class="selector-zoom" aria-labelledby="zoomTitle">
+    <div class="zoom-header"><strong id="zoomTitle"></strong><button id="closeZoom">Close preview</button></div>
+    <div id="zoomThumbnail" class="thumbnail" role="button" tabindex="0" aria-label="Restore gallery view"></div>
+  </dialog>
+  <script type="module" src="page-selector.js"></script>
+</body>
+</html>

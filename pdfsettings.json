@@ -1,0 +1,15 @@
+{
+  "multifileinsert": "00001",
+  "watermarks": "00014",
+  "qpdf_path": "C:\\Users\\WF34DF\\OneDrive - ING\\Documents\\GITHUB\\qpdf-11.9.0-msvc64\\bin",
+  "output_path": "C:\\Users\\WF34DF\\OneDrive - ING\\Documents\\PDF-outputs",
+  "multifilewatermark": "00006",
+  "mergemultifile": "",
+  "rotates": "00004",
+  "merges": "00003",
+  "source_path": "C:\\Users\\WF34DF\\OneDrive - ING",
+  "attachments": "00007",
+  "extracts": "00010",
+  "copies": "00003",
+  "multifileqr": "00002"
+}

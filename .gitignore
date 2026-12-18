@@ -1,0 +1,75 @@
+# Ignore specific folders
+/inkscape/
+/qpdf/
+/packaged/
+/Templates/
+/Test Examples/
+
+# ============================================
+# C# / .NET / VS Code
+# ============================================
+
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# Test results
+**/TestResults/
+*.trx
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!**/packages/build/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/secrets.json
+
+# Generated files
+**/Generated/
+*.g.cs
+
+# Publish profiles (may contain credentials)
+*.pubxml.user
+*.publishsettings
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+/dist/

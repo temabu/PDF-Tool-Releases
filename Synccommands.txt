@@ -1,0 +1,4 @@
+@echo off
+$Source = "$HOME\OneDrive - ING\Documents\GitHub\work\PDFTool\PDFTool"
+$Destination = "$HOME\OneDrive - ING\Documents\GitHub\personal\PDF-Tool-Releases"
+robocopy $Source $Destination /E /XD ".git" ".vs" "bin" "obj" /XF "*.user" "*.suo" /R:2 /W:2

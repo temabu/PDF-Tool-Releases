@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Pages - Thumbnail Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .header-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .viewer {
+            flex: 1;
+            overflow: auto;
+            scrollbar-gutter: stable;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-card {
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .page-card:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-color: #667eea;
+        }
+
+        .page-card.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .page-thumbnail:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: -3px;
+        }
+
+        .page-thumbnail[role="button"] {
+            cursor: zoom-in;
+        }
+
+        .page-info label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 32px;
+            cursor: pointer;
+        }
+
+        .pages-grid.landscape {
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+        }
+
+        .pages-grid.landscape .page-thumbnail {
+            height: auto;
+            aspect-ratio: 4 / 3;
+        }
+
+        .pages-grid.shrunk {
+            grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+            gap: 12px;
+        }
+
+        .pages-grid.shrunk .page-thumbnail {
+            height: 150px;
+        }
+
+        .pages-grid.landscape.shrunk {
+            grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+        }
+
+        .pages-grid.landscape.shrunk .page-thumbnail {
+            height: auto;
+        }
+
+        .pages-grid.shrunk .page-info {
+            padding: 6px;
+            font-size: 12px;
+        }
+
+        .gallery-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 20px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .page-thumbnail {
+            width: 100%;
+            height: 250px;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .page-thumbnail canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .page-info {
+            padding: 12px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .page-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .page-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .loading-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .error {
+            color: #c62828;
+            padding: 20px;
+            background: #ffebee;
+            border-radius: 4px;
+            border-left: 4px solid #c62828;
+            margin: 20px;
+        }
+
+        .status-bar {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 10px 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .progress-panel {
+            padding: 12px 20px;
+            background: white;
+        }
+
+        .progress-panel progress {
+            width: 100%;
+        }
+
+        .zoom-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: 80vw;
+            height: 80vh;
+            max-width: 80vw;
+            max-height: 80vh;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transform-origin: center;
+        }
+
+        .zoom-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .zoom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 48px;
+            padding: 12px;
+        }
+
+        .zoom-dialog .page-thumbnail {
+            height: calc(80vh - 48px);
+            cursor: zoom-out;
+        }
+
+        .qpdf-selection {
+            display: flex;
+            flex: 1 1 420px;
+            min-width: 0;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qpdf-selection label,
+        .qpdf-selection button {
+            white-space: nowrap;
+        }
+
+        .qpdf-selection input {
+            flex: 1;
+            min-width: 180px;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="title" id="title">PDF Pages</div>
+            </div>
+            <div class="header-right">
+                <label><input type="checkbox" id="landscape"> Landscape previews</label>
+                <span id="pageCountDisplay" style="font-size: 13px; margin-right: 15px;"></span>
+                <button class="close-btn" onclick="window.close()">Close</button>
+            </div>
+            <div class="progress-panel">
+                <label for="pageProgress" id="progressText" role="status">Reading PDF...</label>
+                <progress id="pageProgress" aria-labelledby="progressText"></progress>
+            </div>
+        </div>
+        <div class="gallery-options" aria-label="Gallery options">
+            <label><input type="checkbox" data-selection="odd" disabled> Select all odd pages</label>
+            <label><input type="checkbox" data-selection="even" disabled> Select all even pages</label>
+            <label><input type="checkbox" data-selection="all" disabled> Select all pages</label>
+            <label><input type="checkbox" data-selection="none" disabled> Unselect all</label>
+            <label><input type="checkbox" id="shrink"> Shrink thumbnails</label>
+            <div class="qpdf-selection">
+                <label for="qpdfPages">QPDF page selection</label>
+                <input id="qpdfPages" type="text" readonly placeholder="No pages selected">
+                <button id="copyPages" type="button" disabled>Copy selection</button>
+            </div>
+        </div>
+        <div class="viewer" id="viewer">
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <div class="loading-text">Generating thumbnails...</div>
+            </div>
+        </div>
+        <div class="status-bar" id="statusBar">Click a page to zoom to 80% of the screen; click again to restore. Use checkboxes to select pages.</div>
+    </div>
+    <dialog id="zoomDialog" class="zoom-dialog" aria-labelledby="zoomTitle">
+        <div class="zoom-header">
+            <strong id="zoomTitle"></strong>
+            <button id="closeZoom" type="button">Close preview</button>
+        </div>
+        <div id="zoomThumbnail" class="page-thumbnail" role="button" tabindex="0" aria-label="Restore gallery view"></div>
+    </dialog>
+
+    <script type="module">
+        import { loadPdfDocument, renderPageToCanvas } from './pdfjs-renderer.js';
+
+        let selectedPages = new Set();
+        let pdfPath = '';
+        let pdfDocument;
+        let completed = 0;
+        let failed = 0;
+        let totalPages = 0;
+        const zoomDialog = document.getElementById('zoomDialog');
+        let zoomCard = null;
+        let zoomAnimation = null;
+        let zoomClosing = false;
+        let zoomRenderId = 0;
+        const selectionPresets = [...document.querySelectorAll('[data-selection]')];
+        const qpdfPages = document.getElementById('qpdfPages');
+        const copyPages = document.getElementById('copyPages');
+
+        function toQpdfSelection(selected, total) {
+            const pages = Array.from(selected).sort((a, b) => a - b);
+            if (pages.length === 0) return '';
+            if (pages.length === total) return '1-z';
+            if (pages.length === Math.ceil(total / 2) && pages.every((page, i) => page === i * 2 + 1))
+                return '1-z:odd';
+            if (pages.length === Math.floor(total / 2) && pages.every((page, i) => page === i * 2 + 2))
+                return '1-z:even';
+
+            const ranges = [];
+            let start = pages[0];
+            let end = start;
+            for (const page of pages.slice(1)) {
+                if (page === end + 1) end = page;
+                else {
+                    ranges.push(start === end ? String(start) : `${start}-${end}`);
+                    start = end = page;
+                }
+            }
+            ranges.push(start === end ? String(start) : `${start}-${end}`);
+            return ranges.join(',');
+        }
+
+        copyPages.onclick = async () => {
+            const selection = qpdfPages.value;
+            if (!selection) {
+                updateStatusBar('Select at least one page before copying a QPDF selection.');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(selection);
+                updateStatusBar(`Copied QPDF page selection: ${selection}`);
+            } catch (error) {
+                qpdfPages.focus();
+                qpdfPages.select();
+                updateStatusBar(`Could not copy the selection: ${error.message}. Use Ctrl+C to copy the highlighted text.`);
+            }
+        };
+
+        function matchesPreset(page, preset) {
+            return preset === 'all' || (preset === 'odd' && page % 2 === 1) ||
+                (preset === 'even' && page % 2 === 0);
+        }
+
+        selectionPresets.forEach(checkbox => {
+            checkbox.onchange = () => {
+                const preset = checkbox.checked ? checkbox.dataset.selection : 'none';
+                selectedPages.clear();
+                for (let page = 1; page <= totalPages; page++) {
+                    if (matchesPreset(page, preset)) selectedPages.add(page);
+                }
+                syncSelection(preset);
+            };
+        });
+
+        function syncSelection(preferredPreset) {
+            document.querySelectorAll('.pages-grid .page-card').forEach(card => {
+                const selected = selectedPages.has(Number(card.dataset.page));
+                card.classList.toggle('selected', selected);
+                card.querySelector('input').checked = selected;
+            });
+            const matching = selectionPresets.filter(checkbox => {
+                for (let page = 1; page <= totalPages; page++) {
+                    if (selectedPages.has(page) !== matchesPreset(page, checkbox.dataset.selection)) return false;
+                }
+                return true;
+            });
+            const active = matching.find(checkbox => checkbox.dataset.selection === preferredPreset) ||
+                matching.find(checkbox => checkbox.dataset.selection === 'none' || checkbox.dataset.selection === 'all') ||
+                matching[0];
+            selectionPresets.forEach(checkbox => checkbox.checked = checkbox === active);
+            const selection = toQpdfSelection(selectedPages, totalPages);
+            qpdfPages.value = selection;
+            copyPages.disabled = !selection;
+            updateStatusBar(`QPDF selection: ${selection || 'None (no pages selected)'}`);
+        }
+
+        function closeZoom() {
+            if (!zoomDialog.open || zoomClosing) return;
+            zoomClosing = true;
+            const style = getComputedStyle(zoomDialog);
+            const start = { transform: style.transform, opacity: style.opacity };
+            if (zoomAnimation) zoomAnimation.cancel();
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                zoomDialog.close();
+                return;
+            }
+            zoomAnimation = zoomDialog.animate([
+                start,
+                { transform: 'scale(0.6666667)', opacity: 0 },
+            ], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+            zoomAnimation.onfinish = () => zoomDialog.close();
+        }
+
+        document.getElementById('closeZoom').onclick = closeZoom;
+        zoomDialog.addEventListener('cancel', e => {
+            e.preventDefault();
+            closeZoom();
+        });
+        zoomDialog.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeZoom();
+            }
+        });
+        document.getElementById('zoomThumbnail').onclick = closeZoom;
+        document.getElementById('zoomThumbnail').onkeydown = e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                closeZoom();
+            }
+        };
+        zoomDialog.addEventListener('close', () => {
+            zoomRenderId++;
+            if (zoomAnimation) zoomAnimation.cancel();
+            zoomAnimation = null;
+            zoomClosing = false;
+            if (zoomCard) {
+                const thumbnail = zoomCard.querySelector('.page-thumbnail');
+                thumbnail.setAttribute('aria-expanded', 'false');
+                thumbnail.focus({ preventScroll: true });
+                zoomCard = null;
+            }
+            document.getElementById('zoomThumbnail').replaceChildren();
+        });
+
+        async function openZoom(card, pageNum) {
+            const thumbnail = card.querySelector('.page-thumbnail');
+            if (!thumbnail.querySelector('canvas')) {
+                updateStatusBar(`Page ${pageNum} preview is not available yet.`);
+                return;
+            }
+            const renderId = ++zoomRenderId;
+            const preview = document.createElement('canvas');
+            preview.setAttribute('role', 'img');
+            preview.setAttribute('aria-label', `Page ${pageNum}`);
+            document.getElementById('zoomThumbnail').textContent = 'Rendering preview...';
+            document.getElementById('zoomTitle').textContent = `Page ${pageNum} - fitted to 80% of the screen`;
+            zoomCard = card;
+            thumbnail.setAttribute('aria-expanded', 'true');
+            zoomDialog.showModal();
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                zoomAnimation = zoomDialog.animate([
+                    { transform: 'scale(0.6666667)', opacity: 0 },
+                    { transform: 'scale(1)', opacity: 1 },
+                ], { duration: 220, easing: 'ease-out' });
+            }
+            try {
+                await renderPageToCanvas(pdfDocument, pageNum, preview, {
+                    width: Math.max(1, window.innerWidth * 0.8),
+                    height: Math.max(1, window.innerHeight * 0.8 - 48),
+                });
+                if (renderId === zoomRenderId && zoomDialog.open)
+                    document.getElementById('zoomThumbnail').replaceChildren(preview);
+            } catch (error) {
+                if (renderId === zoomRenderId && zoomDialog.open)
+                    document.getElementById('zoomThumbnail').textContent = `Could not render page ${pageNum}: ${error.message}`;
+            }
+        }
+
+        document.getElementById('landscape').addEventListener('change', () => {
+            const grid = document.querySelector('.pages-grid');
+            if (grid) grid.classList.toggle('landscape', document.getElementById('landscape').checked);
+        });
+        document.getElementById('shrink').addEventListener('change', () => {
+            const grid = document.querySelector('.pages-grid');
+            if (grid) grid.classList.toggle('shrunk', document.getElementById('shrink').checked);
+        });
+
+        function updateProgress() {
+            document.getElementById('pageProgress').value = completed;
+            const percent = Math.round(completed / totalPages * 100);
+            document.getElementById('progressText').textContent =
+                `${completed === totalPages ? 'Finished' : 'Creating previews'}: ${completed}/${totalPages} (${percent}%) — ${completed - failed} loaded, ${failed} failed`;
+        }
+
+        async function loadPages() {
+            const params = new URLSearchParams(window.location.search);
+            pdfPath = params.get('path');
+
+            if (!pdfPath) {
+                showError('No PDF path provided');
+                return;
+            }
+
+            try {
+                const fileName = pdfPath.split('\\').pop();
+                document.getElementById('title').textContent = '🖼️ ' + fileName;
+                
+                // Get page count
+                const infoResponse = await fetch('/api/pdfinfo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-PdfTool': '1' },
+                    body: JSON.stringify({ path: pdfPath })
+                });
+
+                const infoData = await infoResponse.json();
+                if (!infoResponse.ok) throw new Error(infoData.error || 'Failed to get page count');
+                const pageCount = infoData.pages;
+                if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error('Invalid PDF page count');
+                totalPages = pageCount;
+                document.getElementById('pageProgress').max = pageCount;
+                updateProgress();
+
+                document.getElementById('pageCountDisplay').textContent = `${pageCount} pages`;
+                pdfDocument = await loadPdfDocument(pdfPath);
+                if (pdfDocument.numPages !== totalPages)
+                    throw new Error('PDF.js and QPDF reported different page counts.');
+
+                // Generate thumbnails
+                await generateThumbnails(pdfPath, pageCount);
+            } catch (e) {
+                showError('Error loading pages: ' + e.message);
+            }
+        }
+
+        async function generateThumbnails(pdfPath, pageCount) {
+            const viewer = document.getElementById('viewer');
+            viewer.innerHTML = '';
+
+            const grid = document.createElement('div');
+            grid.className = 'pages-grid';
+            grid.classList.toggle('landscape', document.getElementById('landscape').checked);
+            grid.classList.toggle('shrunk', document.getElementById('shrink').checked);
+            const pending = [];
+            function loadNext() {
+                const next = pending.shift();
+                if (next) next();
+            }
+
+            for (let i = 1; i <= pageCount; i++) {
+                const card = document.createElement('div');
+                card.className = 'page-card';
+                card.dataset.page = i;
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'page-thumbnail';
+                thumbnail.tabIndex = 0;
+                thumbnail.setAttribute('role', 'button');
+                thumbnail.setAttribute('aria-label', `Zoom page ${i}`);
+                thumbnail.setAttribute('aria-expanded', 'false');
+                function toggleZoom() {
+                    openZoom(card, i);
+                }
+                thumbnail.onclick = toggleZoom;
+                thumbnail.onkeydown = e => {
+                    if (e.target === thumbnail && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        toggleZoom();
+                    }
+                };
+
+                thumbnail.textContent = `Creating page ${i}...`;
+                card.appendChild(thumbnail);
+
+                const info = document.createElement('div');
+                info.className = 'page-info';
+                info.innerHTML = `
+                    <div class="page-number">Page ${i}</div>
+                    <div class="page-label">Click thumbnail to zoom</div>
+                `;
+                const selection = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.onchange = () => togglePageSelection(card, i, checkbox.checked);
+                selection.append(checkbox, ` Select page ${i}`);
+                info.appendChild(selection);
+                card.appendChild(info);
+
+                grid.appendChild(card);
+                pending.push(async () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.setAttribute('role', 'img');
+                    canvas.setAttribute('aria-label', `Page ${i}`);
+                    try {
+                        await renderPageToCanvas(pdfDocument, i, canvas);
+                        thumbnail.replaceChildren(canvas);
+                    } catch (error) {
+                        thumbnail.textContent = `Failed to load preview for page ${i}: ${error.message}`;
+                        thumbnail.style.background = '#f0f0f0';
+                        thumbnail.style.fontSize = '14px';
+                        thumbnail.style.color = '#999';
+                        failed++;
+                    } finally {
+                        completed++;
+                        updateProgress();
+                        loadNext();
+                    }
+                });
+            }
+
+            viewer.appendChild(grid);
+            selectionPresets.forEach(checkbox => checkbox.disabled = false);
+            syncSelection('none');
+            // Keep rendering bounded while PDF.js processes pages.
+            loadNext();
+            loadNext();
+        }
+
+        function togglePageSelection(card, pageNum, selected) {
+            if (selected) selectedPages.add(pageNum);
+            else selectedPages.delete(pageNum);
+            syncSelection();
+        }
+
+        function updateStatusBar(text) {
+            document.getElementById('statusBar').textContent = text;
+        }
+
+        function showError(message) {
+            const viewer = document.getElementById('viewer');
+            const error = document.createElement('div');
+            error.className = 'error';
+            error.textContent = message;
+            viewer.replaceChildren(error);
+            document.getElementById('progressText').textContent = 'Preview generation failed.';
+            document.getElementById('pageProgress').hidden = true;
+        }
+
+        loadPages();
+        window.addEventListener('pagehide', () => {
+            void pdfDocument?.destroy();
+        });
+    </script>
+</body>
+</html>
